@@ -1,8 +1,9 @@
 import requests
+from stack_names import cognito_domain_prefix
 
 client_id     = ""
 client_secret = ""
-token_url     = "https://mcpserverworkshop.auth.us-east-1.amazoncognito.com/oauth2/token"
+token_url     = f"https://{cognito_domain_prefix}.auth.us-east-1.amazoncognito.com/oauth2/token"
 scope         = ""
 
 resp = requests.post(

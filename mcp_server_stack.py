@@ -9,6 +9,7 @@ from aws_cdk import (
     aws_cognito as cognito,
     CfnOutput,
 )
+from stack_names import cognito_domain_prefix, stack_prefix
 
 class McpServerStack(Stack):
     '''MCP server stack with API Gateway, Lambda and Cognito'''
@@ -19,7 +20,7 @@ class McpServerStack(Stack):
         # Lambda function that runs the MCP server
         mcp_lambda = _lambda.DockerImageFunction(
             self,
-            "MCPServerWorkshopLambda",
+            f"{stack_prefix}MCPServerWorkshopLambda",
             code=_lambda.DockerImageCode.from_image_asset(
                 directory=str(Path(__file__).parent / "aws_lambda"),
             ),
@@ -38,12 +39,12 @@ class McpServerStack(Stack):
         # API Gateway
         api = apigwv2.HttpApi(
             self,
-            "MCPServerWorkshopApi",
+            f"{stack_prefix}MCPServerWorkshopApi",
             default_integration=lambda_integration,
         )
 
         # Cognito user pool to generate JWT tokens for authentication
-        pool = cognito.UserPool(self, "Pool", user_pool_name="MCPServerWorkshopPool")
+        pool = cognito.UserPool(self, "Pool", user_pool_name=f"{stack_prefix}MCPServerWorkshopPool")
         
         # ─ add a resource server & scope ───────────────────
         scope = cognito.ResourceServerScope(
@@ -62,13 +63,13 @@ class McpServerStack(Stack):
                 flows=cognito.OAuthFlows(client_credentials=True),
                 scopes=[cognito.OAuthScope.resource_server(resource_server, scope)],
             ),
-            user_pool_client_name="MCPServerWorkshopClient",
+            user_pool_client_name=f"{stack_prefix}MCPServerWorkshopClient",
             generate_secret=True,
         )
 
         domain = pool.add_domain(
-            id='MCPServerWorkshopDomain',
-            cognito_domain=cognito.CognitoDomainOptions(domain_prefix="mcpserverworkshop")
+            id=f'{stack_prefix}MCPServerWorkshopDomain',
+            cognito_domain=cognito.CognitoDomainOptions(domain_prefix=cognito_domain_prefix)
         )
 
         CfnOutput(self, "McpEndpoint", value=api.url)
